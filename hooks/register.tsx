@@ -6,7 +6,6 @@ import type { Limit, Mode } from '../types'
 const limits = atom({ plugin: 'han-muc', key: 'limits' } as const, [] as Limit[])
 const mode = atom({ plugin: 'han-muc', key: 'mode' } as const, 'full' as Mode)
 
-const PANE = 'han-muc'
 
 type Info = { name: string; short: string }
 const INFO: Record<string, Info> = {
@@ -81,7 +80,6 @@ export const register: Register = (on, options) => {
     const u = await $.session.usage()
     await update($, limits, () => u.rateLimits)
     $.ui.status(undefined) // xoá dòng trạng thái mà bản 0.7.4 trở về trước đã ghi
-    void $.ui.open({ id: PANE, title: 'Hạn mức sử dụng', placement: 'widget' })
     $.command.register({ name: 'han-muc', description: 'Xem hạn mức sử dụng; đổi thanh: đầy đủ → gọn → ẩn (hoặc /han-muc day|gon|an)' })
     return r
   })
@@ -103,12 +101,9 @@ export const register: Register = (on, options) => {
     const m = await update($, mode, v => pick ?? (v === 'full' ? 'compact' : v === 'compact' ? 'hidden' : 'full'))
     const fresh = (await $.session.usage()).rateLimits
     await update($, limits, () => fresh)
-    const opened = await $.ui.open({ id: PANE, title: 'Hạn mức sử dụng', placement: 'widget' })
     const label = m === 'full' ? 'đầy đủ' : m === 'compact' ? 'gọn' : 'ẩn'
-    return { text: `${summary(fresh, await $.clock.now())}\n(Thanh trên ô nhập: ${label} · /han-muc day|gon|an)${opened.isPlaced ? '' : `\n(Khung bên cạnh chưa hiện: ${opened.reason})`}` }
+    return { text: `${summary(fresh, await $.clock.now())}\n(Thanh trên ô nhập: ${label} · /han-muc day|gon|an)` }
   })
-
-  on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => draw($, e, 'pane'))
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const m = await read($, mode)
@@ -117,7 +112,7 @@ export const register: Register = (on, options) => {
   })
 }
 
-async function draw($: EngineInterface, e: RenderInput<'Pane' | 'AbovePrompt'>, m: Mode | 'pane') {
+async function draw($: EngineInterface, e: RenderInput<'AbovePrompt'>, m: Mode) {
   {
 
     const list = await read($, limits)
