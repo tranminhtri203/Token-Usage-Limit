@@ -170,7 +170,8 @@ async function draw($: EngineInterface, e: RenderInput<'AbovePrompt'>, m: Mode) 
     const fit = cover(cols, high)
     const bg = [
       <Box key="khung" width={cols} height={high} />,
-      <Box key="anh" position="absolute" top={fit.top} left={fit.left}>
+      // Đặt cứng cỡ ô ảnh: không có width, thanh trên ô chat co ô ảnh bằng bề rộng khung nên ảnh bị thu nhỏ, hở mép.
+      <Box key="anh" position="absolute" top={fit.top} left={fit.left} width={fit.c} height={fit.r} flexShrink={0}>
         <Image source={{ png: await bgPng($) }} columns={fit.c} rows={fit.r} alt=" " />
       </Box>,
     ]
